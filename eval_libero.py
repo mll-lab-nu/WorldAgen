@@ -85,7 +85,6 @@ from torch.distributed.elastic.multiprocessing.errors import record
 # from utils.arguments_utils import get_args_and_cfg
 from utils.arguments_utils import get_parser
 from pdb import set_trace
-from models.seer_model import SeerAgent
 from models.model import WorldAgen
 
 def random_seed(seed=42, rank=0):
@@ -104,26 +103,27 @@ def main():
 
     # model
     model = WorldAgen(
-        finetune_type=args.finetune_type,
         clip_device=device_id,
         vit_checkpoint_path=args.vit_checkpoint_path,
         sequence_length=args.sequence_length,
+        image_sequence_length=args.image_sequence_length,
+        state_sequence_length=args.state_sequence_length,
+        action_sequence_length=args.action_sequence_length,
         num_resampler_query=args.num_resampler_query,
         num_obs_token_per_image=args.num_obs_token_per_image,
         calvin_input_image_size=args.calvin_input_image_size,
         patch_size=args.patch_size,
-        action_pred_steps=args.action_pred_steps,
-        obs_pred=args.obs_pred,
-        atten_only_obs=args.atten_only_obs,
-        attn_robot_proprio_state=args.attn_robot_proprio_state,
-        atten_goal=args.atten_goal,
-        atten_goal_state=args.atten_goal_state,
         mask_l_obs_ratio=args.mask_l_obs_ratio,
         transformer_layers=args.transformer_layers,
         hidden_dim=args.hidden_dim,
         transformer_heads=args.transformer_heads,
         phase=args.phase,
         gripper_width=args.gripper_width,
+        pred_state=args.pred_state,
+        pred_image=args.pred_image,
+        atten_goal=args.atten_goal,
+        use_qwen=args.use_qwen,
+        action_pred_steps=args.action_pred_steps,
         )
 
     random_seed(args.seed, args.rank)

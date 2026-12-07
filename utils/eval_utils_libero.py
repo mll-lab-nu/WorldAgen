@@ -373,8 +373,9 @@ def evaluate_libero_task(task, env, obs, args, model):
                 break
             
             steps += action.shape[1]  # Increment by action chunk length
-            
+
     env.close()
+    return success
 
 def evaluate_policy_ddp(args, model, tokenizer, image_processor, cast_dtype):
     benchmark_dict = benchmark.get_benchmark_dict() 
@@ -434,7 +435,7 @@ def evaluate_policy_ddp(args, model, tokenizer, image_processor, cast_dtype):
             for _ in range(5):  # simulate the physics without any actions
                 env.step(np.zeros(7))
             result = evaluate_libero_task(task, env, obs, args, model)
-            results.append(result) 
+            results.append(int(bool(result)))
             print("rank", torch.distributed.get_rank(), "results :", results)
         
         def merge_multi_list(res):
@@ -618,7 +619,7 @@ def evaluate_policy_ddp(args, model, tokenizer, image_processor, cast_dtype):
                 
                 result_ttt = evaluate_libero_task(task, eval_env, eval_obs, args, evaluation_model)
 
-                results_ttt.append(result_ttt)
+                results_ttt.append(int(bool(result_ttt)))
                 
                 print(f"Task {task_id} ({task_name}), Exp {exp_id}: {'SUCCESS' if result_ttt else 'FAILURE'}")
 

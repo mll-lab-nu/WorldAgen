@@ -3,6 +3,7 @@ export MUJOCO_GL="egl"
 export PYOPENGL_PLATFORM="egl"
 export EGL_PLATFORM="surfaceless"
 export LIBGL_ALWAYS_SOFTWARE="1"
+export TORCH_FORCE_NO_WEIGHTS_ONLY_LOAD=1  # torch>=2.6: LIBERO init-state files contain numpy arrays
 
 lora_mode="lora"
 lora_rank=64
@@ -65,7 +66,6 @@ for ckpt_id in "${pthlist[@]}"; do
         --window_size 7 \
         --obs_pred \
         --use_qwen \
-        --gripper_width \
         --eval_libero_ensembling \
         --ttt \
         --ttt_seed 42 \

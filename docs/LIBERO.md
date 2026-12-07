@@ -24,9 +24,15 @@ pip install -r requirements.txt
 git clone https://github.com/Lifelong-Robot-Learning/LIBERO.git
 cd LIBERO
 pip install -e . --no-deps
-pip install robosuite==1.4.0 robomimic==0.2.0 bddl==1.0.1 easydict==1.9 gym==0.25.2 cloudpickle==2.1.0 opencv-python==4.6.0.66 thop==0.1.1-2209072238 future==0.18.2
+pip install robosuite==1.4.0 robomimic==0.2.0 bddl==1.0.1 easydict==1.9 gym==0.25.2 cloudpickle==2.1.0 opencv-python==4.6.0.66 thop==0.1.1-2209072238 future==0.18.2 mujoco==2.3.7
 ```
 Do not install LIBERO's upstream `requirements.txt` directly in the WorldAgen environment: it pins older `numpy`, `transformers`, and Torch versions that conflict with WorldAgen's Qwen3-based model.
+
+Notes:
+- `robosuite==1.4.0` does not work with MuJoCo 3.x (it fails with an `AssertionError` in `get_joint_qpos_addr`), so keep `mujoco==2.3.7`.
+- If `import libero` fails after the editable install, add the LIBERO repo root to `PYTHONPATH`.
+- The first `import libero` asks interactively where to store datasets. Run it once in a terminal (or create `~/.libero/config.yaml`) before launching evaluation in the background.
+- With torch >= 2.6, set `TORCH_FORCE_NO_WEIGHTS_ONLY_LOAD=1` (already exported in `scripts/libero/eval_*.sh`): the LIBERO init-state files contain numpy arrays.
 
 **(Optional) Install OpenGL for headless server**
 ```python
@@ -110,3 +116,5 @@ In addition to the variables used for evaluation without TTT, TTT evaluation als
 - `ttt_learning_rate`: learning rate used during TTT.
 - `ttt_weight_decay`: weight decay used during TTT.
 - `ttt_data_dir`: directory containing the prepared TTT data.
+
+Keep `node_num=1` (one process) for TTT evaluation. With several DDP ranks, the gradients of the trainable non-LoRA modules (e.g. the image decoder) are averaged across ranks that are adapting to different tasks, so the result is no longer per-task TTT.

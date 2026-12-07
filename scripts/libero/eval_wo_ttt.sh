@@ -3,6 +3,7 @@ export MUJOCO_GL="egl"
 export PYOPENGL_PLATFORM="egl"
 export EGL_PLATFORM="surfaceless"
 export LIBGL_ALWAYS_SOFTWARE="1"
+export TORCH_FORCE_NO_WEIGHTS_ONLY_LOAD=1  # torch>=2.6: LIBERO init-state files contain numpy arrays
 pthlist=("38")
 for ckpt_id in "${pthlist[@]}"; do
     resume_from_checkpoint="./YOUR_CHECKPOINT_DIR/"
@@ -52,7 +53,6 @@ for ckpt_id in "${pthlist[@]}"; do
         --use_qwen \
         --test_ori \
         --pred_image \
-        --gripper_width \
         --eval_libero_ensembling \
         --resume_from_checkpoint ${this_resume_from_checkpoint} | tee ${logfile}
 done
