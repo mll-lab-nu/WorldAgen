@@ -5,3 +5,4 @@ checkpoints/
 calvin
 eval_logs/
 data_for_one_traj/
+.DS_Store
